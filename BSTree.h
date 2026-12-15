@@ -78,7 +78,20 @@ class BSTree {
 
             /* MÉTODO ELIMINACIÓN DE ELEMENTOS */
             BSNode<T>* remove(BSNode<T>* n, T e) {
-
+                if (n == nullptr)
+                    throw std::runtime_error("¡Nodo no encontrado!");
+                else if (n->elem < e)
+                    n->right = remove(n->right, e);
+                else if (n->elem > e)
+                    n->left = remove(n->left, e);
+                else {
+                    if ((n->left != nullptr) && (n->right != nullptr)) {
+                        n->elem = max(n->left);
+                        n->left = remove_max(n->left);
+                    }
+                    else
+                        n = (n->left != nullptr) ? n->left : n->right;
+                }
             }
 
             T max(BSNode<T>* n) const {
@@ -91,7 +104,12 @@ class BSTree {
             }
 
             BSNode<T>* remove_max(BSNode<T>* n) {
-                // IMPLEMENTAR!
+                if(n->right == nullptr)
+                    return n.left;
+                else {
+                    n->right = remove_max(n->right);
+                    return n;
+                }
             }
 
             /* MÉTODO DESTRUCCIÓN DEL ÁRBOL */
