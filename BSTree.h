@@ -11,13 +11,14 @@ class BSTree {
     private:
         int nelem;
         BSNode<T>* root;
+
     /* MÉTODOS */
     public:
         /* CONSTRUCTORES */
         BSTree() : nelem(), root() {}
 
         /* GETTERS */
-        int size() { return nelem; }
+        int size() const { return nelem; }
 
         /* MÉTODOS LANZADERA */
 
@@ -32,10 +33,10 @@ class BSTree {
 
             /* IMPRESIÓN ÁRBOL */
             template <typename U>
-            friend std::ostream& operator <<(std::ostream& out, BSTree<U> &t);
+            friend std::ostream& operator <<(std::ostream& out, const BSTree<U> &t);
 
             /* ELIMINACIÓN DE ELEMENTOS */
-            void remove(T e) { remove(root, e); }
+            void remove(T e) { root = remove(root, e); }
 
             /* DESTRUCCIÓN ÁRBOL */
             ~BSTree() { delete_cascade(root); }
@@ -64,13 +65,13 @@ class BSTree {
                 if (n->elem == e)
                     throw std::runtime_error("¡El elemento ya existe!");
                 if (n->elem < e)
-                    return insert(n->left, e);
+                    n->right = insert(n->right, e);
                 if (n->elem > e)
-                    return insert(n->right, e);
+                    n->left = insert(n->left, e);
                 return n;
             }
             /* MÉTODO IMPRESIÓN ÁRBOL */
-            void print_inorder(std::ostream& out, BSNode<T>* n) {
+            void print_inorder(std::ostream& out, BSNode<T>* n) const {
                 if (n != nullptr) {
                     print_inorder(out, n->left);
                     out << n->elem << " ";
@@ -91,8 +92,12 @@ class BSTree {
                         n->elem = max(n->left);
                         n->left = remove_max(n->left);
                     }
-                    else
+                    else {
+                        BSNode<T>* old = n;
                         n = (n->left != nullptr) ? n->left : n->right;
+                        delete old;
+                        nelem--;
+                    }
                 }
                 return n;
             }
@@ -101,14 +106,19 @@ class BSTree {
                 if (n == nullptr)
                     throw std::runtime_error("¡Nodo vacío!");
 
-                if (n->right == nullptr)
+                else if (n->right != nullptr)
+                    return max(n->right);
+                else
                     return n->elem;
-                return max(n->right);
             }
 
             BSNode<T>* remove_max(BSNode<T>* n) {
-                if(n->right == nullptr)
-                    return n->left;
+                if (n->right == nullptr){
+                    BSNode<T>* left = n->left;
+                    delete n;
+                    nelem--;
+                    return left;
+                }
                 else {
                     n->right = remove_max(n->right);
                     return n;
@@ -119,13 +129,13 @@ class BSTree {
             void delete_cascade(BSNode<T>* n) {
                 if (n != nullptr) {
                     delete_cascade(n->left);
-                    delete n;
                     delete_cascade(n->right);
+                    delete n;
                 }
             }
 };
 
 /* IMPLEMENTACIÓN IMPRESIÓN ÁRBOL */
 template <typename T>
-std::ostream& operator <<(std::ostream& out, BSTree<T> &t) { t.print_inorder(out, t.root); return out; }
+std::ostream& operator <<(std::ostream& out, const BSTree<T> &t) { t.print_inorder(out, t.root); return out; }
 #endif
